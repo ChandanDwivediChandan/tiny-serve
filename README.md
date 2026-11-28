@@ -65,6 +65,24 @@ Colab T4, select a T4 GPU runtime and run these notebook cells:
 
 Qwen2.5-0.5B, 128 new tokens requested, 100 generated with an EOS stop.
 
+| Week | Change | Device | Prompt | TTFT (ms) | TPOT (ms) | Decode tok/s |
+|------|--------|--------|-------:|----------:|----------:|-------------:|
+| 1 | TTFT/TPOT split | MPS fp16 | 12 tok | 20.7 | 6.44 | 155 |
+| 1 | TTFT/TPOT split | MPS fp16 | 1004 tok | 213.7 | 8.03 | 124 |
+
+### Prefill vs decode
+
+Separating the two shows the asymmetry clearly. An 84x longer prompt made
+TTFT 10x worse but TPOT only 25% worse.
+
+Prefill works out to ~0.19 ms per prompt token (~5,200 tokens/sec).
+Decode runs at 6.44 ms per token (~155 tokens/sec).
+Prefill handles tokens roughly 33x faster than decode.
+
+Open question: the KV cache at 1004 tokens is only ~1% of the bytes read
+per decode step, so the 25% TPOT increase is larger than the cache size
+explains. To investigate in a later week.
+
 ### Where the 3.15x came from
 
 At batch 1, approximate the weight traffic per decode step as one pass over
